@@ -1,0 +1,69 @@
+# XcodeGen spec. `make project` (or `xcodegen generate`) writes
+# QLStephen.xcodeproj from this file; edit this, not the project.
+name: QLStephen
+options:
+  bundleIdPrefix: com.whomwah
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+configFiles:
+  Debug: Config/QLStephen.xcconfig
+  Release: Config/QLStephen.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    GENERATE_INFOPLIST_FILE: NO
+packages:
+  QLStephenCore:
+    path: QLStephenCore
+targets:
+  QLStephen:
+    type: application
+    platform: macOS
+    sources: [QLStephen]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.whomwah.quicklookstephen
+        INFOPLIST_FILE: QLStephen/Info.plist
+        CODE_SIGN_ENTITLEMENTS: QLStephen/QLStephen.entitlements
+    dependencies:
+      - package: QLStephenCore
+      - target: QLStephenPreview
+      - target: QLStephenThumbnail
+  QLStephenPreview:
+    type: app-extension
+    platform: macOS
+    sources: [QLStephenPreview]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.whomwah.quicklookstephen.preview
+        INFOPLIST_FILE: QLStephenPreview/Info.plist
+        CODE_SIGN_ENTITLEMENTS: QLStephenPreview/QLStephenPreview.entitlements
+    dependencies:
+      - package: QLStephenCore
+      - sdk: QuickLookUI.framework
+  QLStephenThumbnail:
+    type: app-extension
+    platform: macOS
+    sources: [QLStephenThumbnail]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.whomwah.quicklookstephen.thumbnail
+        INFOPLIST_FILE: QLStephenThumbnail/Info.plist
+        CODE_SIGN_ENTITLEMENTS: QLStephenThumbnail/QLStephenThumbnail.entitlements
+    dependencies:
+      - package: QLStephenCore
+      - sdk: QuickLookThumbnailing.framework
+schemes:
+  QLStephen:
+    build:
+      targets:
+        QLStephen: all
+    test:
+      config: Debug

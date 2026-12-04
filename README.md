@@ -1,6 +1,6 @@
 # QuicklookStephen
 
-QLStephen is a QuickLook plugin that lets you view text files without their own dedicated QuickLook plugin. Files like:
+QLStephen is a set of Quick Look extensions that lets you view text files without their own dedicated Quick Look support. Files like:
 
     README
     INSTALL
@@ -9,59 +9,48 @@ QLStephen is a QuickLook plugin that lets you view text files without their own 
     package.json
     etc...
 
+Go source files (`.go`) are shown with syntax highlighting and line numbers, in light or dark appearance to match the system.
+
+Since version 2.0, QLStephen is an app that carries a Quick Look Preview Extension and a Thumbnail Extension. macOS 15 and later no longer load `.qlgenerator` plugins, which is what earlier versions were. It needs macOS 13 or later.
+
 ## Installation
 
-### Homebrew
+### Compiling it yourself
 
-    brew install --cask qlstephen
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). Then run:
 
-### Pre-compiled
-
-* [Download the latest version of QuickLookStephen](https://github.com/whomwah/qlstephen/releases)
-* Unzip
-* Copy the file into `~/Library/QuickLook` (You can create the `QuickLook` folder if it doesn’t exist)
-
-### Manually Compiled
-
-Compiling the project yourself? Run:
-
-    make
     make install
-    
-## Permissions (Quarantine)
 
-If you run into issues with macOS not letting you run the plugin because it's not signed by a verified developer you can follow these steps:
+This builds the app, signs it, copies it to `~/Applications/QLStephen.app`, registers and enables both extensions, and resets Quick Look. It also removes an old `~/Library/QuickLook/QLStephen.qlgenerator` if there is one. To install somewhere else, set `INSTALL_DIR`:
 
-1. Install the plugin using one of the methods above
-1. run `xattr -cr ~/Library/QuickLook/QLStephen.qlgenerator` (sudo if needed)
-1. run `qlmanage -r`
-1. run `qlmanage -r cache`
-1. Restart Finder by...
-    -  Restarting your computer
-    -  or holding down the option key and right click on Finder’s dock icon, then select “Relaunch” from the menu
+    make install INSTALL_DIR=/Applications
 
-For more disucssion on this you can read up on [#81](https://github.com/whomwah/qlstephen/issues/81) [starting here](https://github.com/whomwah/qlstephen/issues/81#issuecomment-582207278)
+Signing: Quick Look loads only signed extensions. The first build writes `Config/Local.xcconfig` with the team from the Apple Development certificate in your keychain. Without one, the build is signed to run locally only, and the extensions use the default size limit (see below). To pick a team yourself, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and edit it.
+
+Other targets:
+
+    make            # build only, into build/
+    make test       # run the tests for the shared code (QLStephenCore)
+    make uninstall  # remove the app and its extensions
+    make package    # zip the built app
+
+The Xcode project is generated from `project.yml`. Edit that, not `QLStephen.xcodeproj`, then run `make project` or `xcodegen generate`.
 
 ## Settings
 
 ### Maximum file size
 
-To keep quickview fast the preview is limited in its number of shown bytes.
-The default value is 100kB. You can change this using the shell to set your own max size.
-
-    defaults write com.whomwah.quicklookstephen maxFileSize 102400
+To keep Quick Look fast, a preview shows only the start of a large file. The default is 100 KB. To change it, open QLStephen from Applications and set the limit there. The app and its extensions share the setting through an app group, so this needs a build signed with a team.
 
 ## Trouble?
 
-If you’ve installed the plugin, but don’t see any changes:
+If you’ve installed QLStephen but don’t see any changes:
 
-- Run `qlmanage -m` and look for the `public.data` line to make sure a different application's `qlgenerator` file hasn't taken precedence. (Not all `qlgenerator` files are in `~/Library/QuickLook/` or `/Library/QuickLook/`!)
-- Make sure you are editing (a) the correct plist of (b) the correct bundle.
-  (For example, you might have two `QLStephen` plugins. It’s possible the plugin in
-   another directory — perhaps `/Library/QuickLook/` — is what is being read.)
-- Run `qlmanage -r` in the Terminal. (This will restart QuickLook, which reloads all plugins.)
-
-If you want to preview some text files that _do_ have extensions (e.g., `*.txt`), follow [these instructions](https://github.com/whomwah/qlstephen/issues/23).
+- Check that both extensions are on: System Settings › General › Login Items & Extensions › Quick Look. Or, in the Terminal, run `pluginkit -m -i com.whomwah.quicklookstephen.preview`. A `+` at the start of the line means the extension is on.
+- Make sure there is only one copy of QLStephen.app. A copy left in `build/` or in another folder can be picked instead; `make install` unregisters the one in `build/`.
+- Run `qlmanage -r` and `qlmanage -r cache` to restart Quick Look and clear its thumbnail cache.
+- Another app may declare its own type for `.go` files (some IDEs do). If so, Quick Look may send Go files to that app's previewer instead.
+- Files that macOS already knows as plain text, such as `.txt` files or README files it recognises, go to the system's own previewer, not QLStephen.
 
 ## Why “QLStephen”?
 

@@ -127,3 +127,11 @@ xcuserdata
 # UNKNOWN: recommended by others, but I can't discover what these files are
 #
 # ...none. Everything is now explained.
+####
+# QLStephen: the Xcode project is generated from project.yml, and
+# Config/Local.xcconfig holds each developer's signing team.
+
+/QLStephen.xcodeproj/
+/Config/Local.xcconfig
+/QLStephenCore/.build/
+/QLStephenCore/.swiftpm/
