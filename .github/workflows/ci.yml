@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request supersedes a running build.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Test QLStephenCore
+        run: make test
+
+      # The runner has no signing certificate, so the Makefile signs ad hoc.
+      # That checks the app and both extensions compile and link; the result
+      # is not installable for Quick Look elsewhere.
+      - name: Build app and extensions
+        run: make build
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: QLStephen.app
+          path: build/DerivedData/Build/Products/Release/QLStephen.app
+          if-no-files-found: error
+          retention-days: 7
